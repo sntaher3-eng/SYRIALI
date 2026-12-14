@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
     timeout-minutes: 360
 
     steps:
@@ -18,8 +20,8 @@ jobs:
 
       - name: Install build tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
+          apt-get update
+          apt-get install -y \
             live-build \
             debootstrap \
             squashfs-tools \
@@ -27,7 +29,8 @@ jobs:
             isolinux \
             syslinux-common \
             dosfstools \
-            mtools
+            mtools \
+            ca-certificates
 
       - name: Extract SYRIALI source
         run: |
@@ -36,7 +39,7 @@ jobs:
 
       - name: Build ISO
         working-directory: source
-        run: sudo lb build
+        run: lb build
 
       - name: Upload ISO
         if: success()
@@ -46,4 +49,3 @@ jobs:
           path: source/*.iso
           if-no-files-found: error
           retention-days: 7
-          
